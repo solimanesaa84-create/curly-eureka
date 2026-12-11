@@ -1,0 +1,9 @@
+requests
+pyyaml
+streamlit
+fpdf2
+pytest
+fastapi
+uvicorn
+openai
+python-dotenv
