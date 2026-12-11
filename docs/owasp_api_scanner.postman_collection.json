@@ -1,0 +1,104 @@
+{
+  "info": {
+    "name": "OWASP API Top 10 - QA Baseline",
+    "description": "Manual verification requests for Vulnerable API & Scanner validation",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "base_url", "value": "http://127.0.0.1:8000" },
+    { "key": "token_user_a", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "0. Auth - Login as User A",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "var jsonData = pm.response.json();",
+              "if (jsonData.access_token) {",
+              "    pm.collectionVariables.set('token_user_a', jsonData.access_token);",
+              "}"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"username\": \"user_a\", \"password\": \"123456\"}"
+        },
+        "url": "{{base_url}}/api/login"
+      }
+    },
+    {
+      "name": "API1:2023 - BOLA (Access User B Data)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('BOLA Vulnerability Confirmed (Unauthorized 200 OK)', function () {",
+              "    pm.response.to.have.status(200);",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{token_user_a}}" }
+        ],
+        "url": "{{base_url}}/api/users/102"
+      }
+    },
+    {
+      "name": "API2:2023 - Broken Auth (No Token Access)",
+      "request": {
+        "method": "GET",
+        "url": "{{base_url}}/api/users/101"
+      }
+    },
+    {
+      "name": "API3:2023 - Mass Assignment (Privilege Escalation)",
+      "request": {
+        "method": "PUT",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{token_user_a}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"email\": \"user_a@test.com\", \"role\": \"admin\", \"is_admin\": true}"
+        },
+        "url": "{{base_url}}/api/users/101"
+      }
+    },
+    {
+      "name": "API4:2023 - Unrestricted Resource Consumption",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{token_user_a}}" }
+        ],
+        "url": "{{base_url}}/api/items?limit=100000"
+      }
+    },
+    {
+      "name": "API5:2023 - BFLA (Regular User Calling Admin Delete)",
+      "request": {
+        "method": "DELETE",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{token_user_a}}" }
+        ],
+        "url": "{{base_url}}/api/admin/users/105"
+      }
+    }
+  ]
+}
