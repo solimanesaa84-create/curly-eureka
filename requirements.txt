@@ -1,5 +1,6 @@
 requests
 pyyaml
+urllib3
 streamlit
 fpdf2
 pytest
